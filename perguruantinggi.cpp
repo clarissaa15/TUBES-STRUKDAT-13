@@ -1,6 +1,5 @@
 #include "perguruantinggi.h"
 
-/* ================== konstruktor ================== */
 void createListPT(ListPT &L)       { L.first = NULL; }
 void createListFakultas(ListFakultas &L) { L.first = NULL; }
 
@@ -30,8 +29,6 @@ adrRelasi alokasiRelasi(adrFakultas f) {
     return r;
 }
 
-/* ================== insert ================== */
-// L1 (double linked list) : insert first
 void insertFirstPT(ListPT &L, adrPT p) {
     if (L.first == NULL) {
         L.first = p;
@@ -42,7 +39,6 @@ void insertFirstPT(ListPT &L, adrPT p) {
     }
 }
 
-// L2 (single linked list) : insert last
 void insertLastFakultas(ListFakultas &L, adrFakultas f) {
     if (L.first == NULL) {
         L.first = f;
@@ -53,7 +49,6 @@ void insertLastFakultas(ListFakultas &L, adrFakultas f) {
     }
 }
 
-// sub-list relasi (single linked list) : insert last
 void insertLastRelasi(adrPT p, adrRelasi r) {
     if (p->firstRelasi == NULL) {
         p->firstRelasi = r;
@@ -64,7 +59,6 @@ void insertLastRelasi(adrPT p, adrRelasi r) {
     }
 }
 
-/* ================== pencarian ================== */
 adrPT findPT(ListPT L, string kode) {
     adrPT p = L.first;
     while (p != NULL) {
@@ -92,7 +86,6 @@ adrRelasi findRelasi(adrPT p, adrFakultas f) {
     return NULL;
 }
 
-/* ================== delete ================== */
 // hapus relasi PT p -> fakultas f (jika ada). Fakultas di L2 TIDAK ikut terhapus.
 void deleteRelasiByFakultas(adrPT p, adrFakultas f) {
     adrRelasi r = p->firstRelasi, prec = NULL;
@@ -106,16 +99,13 @@ void deleteRelasiByFakultas(adrPT p, adrFakultas f) {
     delete r;
 }
 
-// hapus PT beserta seluruh relasinya (fakultas di L2 tetap ada)
 void deletePT(ListPT &L, adrPT p) {
-    // 1. bersihkan sub-list relasi
     while (p->firstRelasi != NULL) {
         adrRelasi r = p->firstRelasi;
         p->firstRelasi = r->next;
         delete r;
     }
-    // 2. lepas dari double linked list
-    if (p->prev == NULL) {                 // elemen pertama
+    if (p->prev == NULL) {                 
         L.first = p->next;
         if (p->next != NULL) p->next->prev = NULL;
     } else {
@@ -125,15 +115,12 @@ void deletePT(ListPT &L, adrPT p) {
     delete p;
 }
 
-// hapus fakultas dari L2 + semua relasi yang menunjuk ke fakultas tsb di seluruh PT
 void deleteFakultas(ListFakultas &LF, ListPT &LP, adrFakultas f) {
-    // 1. hapus relasi di semua PT
     adrPT p = LP.first;
     while (p != NULL) {
         deleteRelasiByFakultas(p, f);
         p = p->next;
     }
-    // 2. lepas dari L2 (single linked list)
     if (LF.first == f) {
         LF.first = f->next;
     } else {
@@ -144,7 +131,6 @@ void deleteFakultas(ListFakultas &LF, ListPT &LP, adrFakultas f) {
     delete f;
 }
 
-/* ================== utilitas ================== */
 int countRelasi(adrPT p) {
     int n = 0;
     adrRelasi r = p->firstRelasi;
@@ -166,23 +152,18 @@ int countFakultas(ListFakultas L) {
     return n;
 }
 
-/* ================== fitur aplikasi ================== */
-// fitur 1
 bool tambahPT(ListPT &L, string kode, string nama, string jenis) {
     if (findPT(L, kode) != NULL) return false;        // kode sudah dipakai
     insertFirstPT(L, alokasiPT(kode, nama, jenis));
     return true;
 }
 
-// fitur 2
 bool tambahFakultas(ListFakultas &L, string kode, string nama) {
     if (findFakultas(L, kode) != NULL) return false;
     insertLastFakultas(L, alokasiFakultas(kode, nama));
     return true;
 }
 
-// fitur 3 : kembalian
-//  1 = berhasil, 0 = relasi sudah ada, -1 = PT tidak ditemukan, -2 = fakultas tidak ditemukan
 int buatRelasi(ListPT LP, ListFakultas LF, string kodePT, string kodeF) {
     adrPT p = findPT(LP, kodePT);
     if (p == NULL) return -1;
@@ -193,7 +174,6 @@ int buatRelasi(ListPT LP, ListFakultas LF, string kodePT, string kodeF) {
     return 1;
 }
 
-// fitur 6
 void tampilSemuaData(ListPT L) {
     if (L.first == NULL) {
         cout << "Data perguruan tinggi masih kosong.\n";
@@ -212,7 +192,6 @@ void tampilSemuaData(ListPT L) {
     }
 }
 
-// fitur 7
 void tampilPTByFakultas(ListPT LP, ListFakultas LF, string kodeF) {
     adrFakultas f = findFakultas(LF, kodeF);
     if (f == NULL) {
@@ -229,7 +208,6 @@ void tampilPTByFakultas(ListPT LP, ListFakultas LF, string kodeF) {
     if (n == 0) cout << "  (tidak ada perguruan tinggi yang memiliki fakultas ini)\n";
 }
 
-// fitur 8
 void tampilFakultasByPT(ListPT LP, string kodePT) {
     adrPT p = findPT(LP, kodePT);
     if (p == NULL) {
@@ -246,7 +224,6 @@ void tampilFakultasByPT(ListPT LP, string kodePT) {
         cout << "  " << ++n << ". [" << r->fakultas->kode << "] " << r->fakultas->nama << "\n";
 }
 
-// fitur 9 : semua PT yang jumlah fakultasnya sama dengan max / min ditampilkan
 void tampilMaxMinFakultas(ListPT L) {
     if (L.first == NULL) {
         cout << "Data perguruan tinggi masih kosong.\n";
@@ -290,9 +267,7 @@ void tampilDaftarPT(ListPT L) {
         cout << "  " << ++n << ". [" << p->kode << "] " << p->nama << " (" << p->jenis << ")\n";
 }
 
-/* ================== data contoh ================== */
 void isiDataContoh(ListPT &LP, ListFakultas &LF) {
-    // --- L2 : fakultas (insert last) ---
     tambahFakultas(LF, "F01", "Fakultas Teknik");
     tambahFakultas(LF, "F02", "Fakultas Ekonomi dan Bisnis");
     tambahFakultas(LF, "F03", "Fakultas Kedokteran");
@@ -302,14 +277,12 @@ void isiDataContoh(ListPT &LP, ListFakultas &LF) {
     tambahFakultas(LF, "F07", "Fakultas Ilmu Sosial dan Politik");
     tambahFakultas(LF, "F08", "Fakultas Keguruan dan Ilmu Pendidikan");
 
-    // --- L1 : perguruan tinggi (insert first -> yang terakhir dimasukkan tampil paling atas) ---
     tambahPT(LP, "PT01", "Universitas Contoh Nusantara", "Negeri");
     tambahPT(LP, "PT02", "Institut Teknologi Contoh", "Negeri");
     tambahPT(LP, "PT03", "Universitas Swasta Mandiri", "Swasta");
     tambahPT(LP, "PT04", "Universitas Harapan Bangsa", "Swasta");
     tambahPT(LP, "PT05", "Institut Bisnis Cendekia", "Swasta");
 
-    // --- relasi (sub-list, insert last) ---
     buatRelasi(LP, LF, "PT01", "F01");
     buatRelasi(LP, LF, "PT01", "F02");
     buatRelasi(LP, LF, "PT01", "F03");
@@ -331,7 +304,6 @@ void isiDataContoh(ListPT &LP, ListFakultas &LF) {
     buatRelasi(LP, LF, "PT05", "F02");
 }
 
-/* ================== bebaskan seluruh memori saat program berakhir ================== */
 void hapusSemua(ListPT &LP, ListFakultas &LF) {
     while (LP.first != NULL) deletePT(LP, LP.first);
     while (LF.first != NULL) {
