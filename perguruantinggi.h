@@ -72,4 +72,4 @@ void hapusSemua(ListPT &LP, ListFakultas &LF);
 void isiDataContoh(ListPT &LP, ListFakultas &LF);
 
 
-#endif // PERGURUANTINGGI_H_INCLUDED
+#endif
