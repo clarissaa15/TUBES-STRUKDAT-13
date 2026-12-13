@@ -1,7 +1,6 @@
 #include <cstdlib>
 #include "perguruantinggi.h"
 
-/* ---------- pembantu input ---------- */
 string bacaTeks(string label) {
     string s;
     do {
