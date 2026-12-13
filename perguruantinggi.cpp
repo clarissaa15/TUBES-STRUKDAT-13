@@ -86,16 +86,15 @@ adrRelasi findRelasi(adrPT p, adrFakultas f) {
     return NULL;
 }
 
-// hapus relasi PT p -> fakultas f (jika ada). Fakultas di L2 TIDAK ikut terhapus.
 void deleteRelasiByFakultas(adrPT p, adrFakultas f) {
     adrRelasi r = p->firstRelasi, prec = NULL;
     while (r != NULL && r->fakultas != f) {
         prec = r;
         r = r->next;
     }
-    if (r == NULL) return;                 // tidak ada relasi
-    if (prec == NULL) p->firstRelasi = r->next;   // hapus first
-    else              prec->next = r->next;       // hapus tengah / last
+    if (r == NULL) return;                
+    if (prec == NULL) p->firstRelasi = r->next;  
+    else              prec->next = r->next;      
     delete r;
 }
 
@@ -153,7 +152,7 @@ int countFakultas(ListFakultas L) {
 }
 
 bool tambahPT(ListPT &L, string kode, string nama, string jenis) {
-    if (findPT(L, kode) != NULL) return false;        // kode sudah dipakai
+    if (findPT(L, kode) != NULL) return false;        
     insertFirstPT(L, alokasiPT(kode, nama, jenis));
     return true;
 }
